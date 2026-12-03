@@ -47,6 +47,9 @@ func (s *Server) jobRoutes(r chi.Router) {
 	r.Delete("/accounts/{portal}/cookies", s.clearJobsCookies)
 	r.Post("/accounts/{portal}/login", s.jobsAccountTask("login"))
 	r.Post("/accounts/{portal}/check", s.jobsAccountTask("check"))
+	r.Get("/accounts/{portal}/remote", s.jobsRemoteState)
+	r.Get("/accounts/{portal}/remote/frame", s.jobsRemoteFrame)
+	r.Post("/accounts/{portal}/remote/input", s.jobsRemoteInput)
 
 	r.Get("/searches", s.jobsSearches)
 	r.Post("/searches", s.saveJobsSearch(false))
@@ -493,6 +496,53 @@ func (s *Server) jobsAccountTask(kind string) http.HandlerFunc {
 		}
 		w.WriteHeader(http.StatusAccepted)
 	}
+}
+
+// ── remote sign-in ───────────────────────────────────────────────────────────
+
+func (s *Server) jobsRemoteState(w http.ResponseWriter, r *http.Request) {
+	portal, ok := portalParam(w, r)
+	if !ok {
+		return
+	}
+	active, url := s.jobs.Remote.State(portal)
+	writeJSON(w, http.StatusOK, map[string]any{"active": active, "url": url})
+}
+
+func (s *Server) jobsRemoteFrame(w http.ResponseWriter, r *http.Request) {
+	portal, ok := portalParam(w, r)
+	if !ok {
+		return
+	}
+	img, err := s.jobs.Remote.Frame(portal)
+	if err != nil {
+		writeError(w, http.StatusConflict, "No sign-in window is open on the worker.")
+		return
+	}
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write(img)
+}
+
+func (s *Server) jobsRemoteInput(w http.ResponseWriter, r *http.Request) {
+	portal, ok := portalParam(w, r)
+	if !ok {
+		return
+	}
+	var ev jobs.RemoteEvent
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 16<<10)).Decode(&ev); err != nil {
+		writeError(w, http.StatusBadRequest, "Bad input event.")
+		return
+	}
+	if err := s.jobs.Remote.Input(portal, ev); err != nil {
+		if errors.Is(err, jobs.ErrNoRemote) {
+			writeError(w, http.StatusConflict, "No sign-in window is open on the worker.")
+		} else {
+			writeError(w, http.StatusUnprocessableEntity, err.Error())
+		}
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // ── searches ─────────────────────────────────────────────────────────────────

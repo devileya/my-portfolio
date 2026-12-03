@@ -84,6 +84,9 @@ export default function SearchesPage() {
                 </div>
               </div>
               <div className="adm-row-actions">
+                <Link to={`/jobs/searches/${s.id}`} className="adm-btn adm-btn--ghost">
+                  Edit
+                </Link>
                 <button type="button" className="adm-btn adm-btn--ghost" disabled={busy === s.id} onClick={() => toggle(s)}>
                   {s.enabled ? 'Turn off' : 'Turn on'}
                 </button>

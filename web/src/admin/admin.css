@@ -1694,3 +1694,10 @@ a.adm-stat:hover {
     flex-direction: column;
   }
 }
+
+/* Remote browser (sign-in relay) */
+.job-remote { margin-top: 16px; display: grid; gap: 8px; }
+.job-remote-bar { display: flex; align-items: center; gap: 12px; }
+.job-remote-url { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.job-remote-frame { width: 100%; height: auto; border: 1px solid var(--line-strong); border-radius: 8px; cursor: pointer; user-select: none; background: #000; }
+.job-remote-input { width: 100%; resize: none; }

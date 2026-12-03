@@ -27,6 +27,9 @@ type Service struct {
 	PublicURL string
 	AdminURL  string // absolute dashboard URL for links in notifications, or ""
 
+	// Remote exposes the worker's sign-in tab to the dashboard.
+	Remote Remote
+
 	// The Telegram bot is configured in the dashboard and swapped in place
 	// when its settings change; see RunTelegram.
 	bot      atomic.Pointer[telegram.Bot]

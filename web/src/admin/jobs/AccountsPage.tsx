@@ -4,6 +4,7 @@ import { PORTAL_LABEL, type JobAccount } from '../../lib/jobs-types';
 import { useSession } from '../session';
 import { ConfirmButton, ErrorNote, Loading, PageHeader, Panel, Toggle, useLoad } from '../ui';
 import { AccountBadge, ago, usePoll } from './common';
+import RemoteBrowser from './RemoteBrowser';
 
 const NOTES: Record<string, string> = {
   linkedin: 'Only Easy Apply jobs are applied to here. Keep the daily cap modest: LinkedIn restricts accounts that apply in bulk.',
@@ -33,6 +34,7 @@ function AccountCard({ a, onChange }: { a: JobAccount; onChange: (list: JobAccou
   const { errorText, notify } = useSession();
   const [busy, setBusy] = useState(false);
   const [paste, setPaste] = useState<string | null>(null);
+  const [remote, setRemote] = useState(false);
 
   async function run(fn: () => Promise<unknown>, done: string) {
     setBusy(true);
@@ -69,7 +71,9 @@ function AccountCard({ a, onChange }: { a: JobAccount; onChange: (list: JobAccou
             type="button"
             className="adm-btn adm-btn--primary"
             disabled={busy}
-            onClick={() => run(() => jobsApi.login(a.portal), 'Chrome is opening on the worker machine: sign in there within 10 minutes')}
+            onClick={async () => {
+              if (await run(() => jobsApi.login(a.portal), 'Opening Chrome on the worker: sign in below within 10 minutes')) setRemote(true);
+            }}
           >
             Sign in on worker
           </button>
@@ -94,6 +98,7 @@ function AccountCard({ a, onChange }: { a: JobAccount; onChange: (list: JobAccou
           )}
         </div>
       </div>
+      {remote && <RemoteBrowser portal={a.portal} onClose={() => setRemote(false)} />}
       {paste !== null && (
         <div className="job-paste">
           <label htmlFor={`ck-${a.portal}`}>Cookies JSON</label>

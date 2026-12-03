@@ -167,6 +167,10 @@ export const jobsApi = {
   clearCookies: (portal: Portal) => del<JobAccount[]>(`${J}/accounts/${portal}/cookies`),
   login: (portal: Portal) => post<void>(`${J}/accounts/${portal}/login`),
   check: (portal: Portal) => post<void>(`${J}/accounts/${portal}/check`),
+  remoteState: (portal: Portal) => get<{ active: boolean; url: string }>(`${J}/accounts/${portal}/remote`),
+  remoteFrameUrl: (portal: Portal) => `${J}/accounts/${portal}/remote/frame?t=${Date.now()}`,
+  remoteInput: (portal: Portal, ev: { type: 'click' | 'scroll' | 'text' | 'key'; x?: number; y?: number; dy?: number; text?: string; key?: string }) =>
+    post<void>(`${J}/accounts/${portal}/remote/input`, ev),
 
   searches: () => get<JobSearch[]>(`${J}/searches`),
   createSearch: (s: Omit<JobSearch, 'id'>) => post<JobSearch>(`${J}/searches`, searchBody(s)),

@@ -302,6 +302,8 @@ func (w *Worker) login(ctx context.Context, portalName string, log *taskLog) err
 	if err := browser.Goto(p, portal.LoginURL()); err != nil {
 		return err
 	}
+	w.svc.Remote.Attach(portalName, p)
+	defer w.svc.Remote.Detach(portalName, p)
 	label := PortalLabel[portalName]
 	log.printf("opened %s sign-in in the worker's Chrome window", label)
 	w.svc.Bot().Notify(ctx, fmt.Sprintf("🔐 Sign in to <b>%s</b> in the Chrome window on <b>%s</b>. I'll wait up to 10 minutes.",
