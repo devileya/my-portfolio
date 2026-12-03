@@ -23,3 +23,6 @@ web/dist/*
 
 # seed CV stays local; upload it through the dashboard or `seed -cv`
 seed/*.pdf
+
+# pm2 logs
+/logs/

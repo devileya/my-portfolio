@@ -16,6 +16,9 @@ import (
 )
 
 type Config struct {
+	// Host is the interface to listen on; empty means all. Set it to
+	// 127.0.0.1 when a reverse proxy on the same machine is the only client.
+	Host      string
 	Port      string
 	Env       string
 	PublicURL string
@@ -65,6 +68,7 @@ func Load() (Config, error) {
 	_ = godotenv.Load()
 
 	c := Config{
+		Host:          get("HOST", ""),
 		Port:          get("PORT", "8080"),
 		Env:           get("APP_ENV", "development"),
 		PublicURL:     strings.TrimRight(get("PUBLIC_URL", ""), "/"),
